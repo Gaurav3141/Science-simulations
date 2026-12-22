@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>03 · Alpha-Helix Geometry &amp; Folding Lab | Interactive Science Lab</title>
+  <meta name="description" content="Interactive 3D structural geometry lab for α-helix, 3₁₀-helix, and π-helix polypeptides with perspective orbit camera, hydrogen bonds, helical wheel projection, Cα contact map, and radius of gyration curves.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c192b' stroke='%23a78bfa' stroke-width='2'/%3E%3Cpath d='M10 6c12 4-8 8 12 12s-8 6-2 8' fill='none' stroke='%2338d9e8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to simulation</a>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38d9e8" stroke-width="2" stroke-linecap="round">
+            <circle cx="9" cy="14" r="4"/>
+            <path d="M13 6c2 2 2 4 4 4s2-2 4-4"/>
+            <path d="M14 19h7"/>
+          </svg>
+        </span>
+        <span>Interactive Science Lab <span class="brand-sub">/ MECH PORTF.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Simulations">
+        <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link" href="physics.html"><span class="nav-num">01</span> Rigid-Body</a>
+        <a class="nav-link" href="waves.html"><span class="nav-num">02</span> Wave PDE</a>
+        <a class="nav-link active" href="protein.html"><span class="nav-num">03</span> Alpha-Helix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Module 03 · Structural Biomechanics</div>
+        <h1 class="page-title">Alpha-Helix Geometry &amp; Folding Lab</h1>
+        <p class="page-lead">Interactive 3D kinematic visualization of idealized polypeptide secondary structures comparing α-helix (3.6<sub>13</sub>), 3<sub>10</sub>-helix, and π-helix geometries with hydrogen bonding and compaction metrics.</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge info" id="helix-badge">α-Helix (3.6<sub>13</sub>)</span>
+        <span class="badge ok" id="hb-badge"><span class="status-dot"></span>20 / 20 H-bonds</span>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <!-- LEFT: 3D Viewport + Real-time Graphs -->
+      <div class="stage-col">
+        <section class="card" aria-label="3D helix viewport">
+          <div class="canvas-shell">
+            <canvas id="sim-canvas" class="sim-canvas grab" width="900" height="480" aria-label="Interactive 3D protein helix canvas"></canvas>
+            <div class="canvas-overlay-top">
+              <span class="hud-pill" id="hud-rama">φ = −57°, ψ = −47°</span>
+              <span class="hud-pill" id="hud-scale">Scale bar: 5 Å</span>
+            </div>
+            <div class="canvas-overlay-hint">Drag to orbit 3D view (yaw &amp; pitch) · Scroll to zoom · Double-click to reset view</div>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-label">End-to-End R<sub>ee</sub></span>
+              <span class="metric-value cyan" id="m-ree">34.8 Å</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Radius of Gyration R<sub>g</sub></span>
+              <span class="metric-value amber" id="m-rg">10.6 Å</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">H-Bonds Formed</span>
+              <span class="metric-value violet" id="m-hb">20 / 20</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Axial Pitch P</span>
+              <span class="metric-value emerald" id="m-pitch">5.40 Å</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Turn Angle Δθ</span>
+              <span class="metric-value" id="m-theta">100.0°</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real-time Structural Plots -->
+        <div class="graphs-grid">
+          <section class="card graph-card">
+            <div class="card-header">
+              <h2 class="card-title">Compaction vs. Helix Fraction f</h2>
+              <span class="mono" style="font-size:11px;color:var(--text-dim)" id="compact-f-lbl">f = 100%</span>
+            </div>
+            <div class="card-body">
+              <canvas id="compact-chart" class="graph-canvas" aria-label="End-to-end distance and radius of gyration versus folding fraction"></canvas>
+              <div class="graph-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#38d9e8"></span>End-to-End R<sub>ee</sub> (Å)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Radius of Gyration R<sub>g</sub> (Å)</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card graph-card">
+            <div class="card-header">
+              <h2 class="card-title">Structural Analysis</h2>
+              <div class="tabs" role="tablist" aria-label="Structural plot mode">
+                <button class="tab-btn active" type="button" data-struct-tab="wheel" role="tab" aria-selected="true">Helical Wheel</button>
+                <button class="tab-btn" type="button" data-struct-tab="contact" role="tab" aria-selected="false">Contact Map</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <canvas id="struct-chart" class="graph-canvas" aria-label="Helical wheel projection and C-alpha distance matrix"></canvas>
+              <div class="graph-legend" id="struct-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Hydrophobic</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#38d9e8"></span>Polar / Charged</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- RIGHT: Control Deck -->
+      <aside class="card controls-panel" aria-label="Helix controls">
+        <div class="card-header">
+          <h2 class="card-title">Control Deck</h2>
+          <span class="mono" style="font-size:11px;color:var(--text-dim)" id="nres-chip">N = 24 res</span>
+        </div>
+        <div class="controls-body">
+          <div class="control-group">
+            <div class="btn-row three">
+              <button class="btn primary" id="btn-animate" type="button">Fold</button>
+              <button class="btn" id="btn-pause" type="button">Pause</button>
+              <button class="btn" id="btn-reset" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Helix Conformation</p>
+            <div class="chip-grid" id="helix-grid">
+              <button class="chip active" type="button" data-helix="alpha">α-Helix (3.6₁₃)</button>
+              <button class="chip" type="button" data-helix="310">3₁₀-Helix (3.0₁₀)</button>
+              <button class="chip" type="button" data-helix="pi">π-Helix (4.4₁₆)</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Geometric Parameters</p>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-fold">Helix fraction f
+                  <button class="tip-btn" data-tip-title="Helix Fraction (f)" data-tip="Interpolates continuously from an extended trans-peptide chain (0%, ~3.8 Å Cα spacing) to an ideal folded helix (100%). Drives compaction metrics R_ee, R_g, and H-bond formation." data-tip-meta="Units: % · Range: 0–100%"></button>
+                </label>
+                <span class="param-value" id="v-fold">100%</span>
+              </div>
+              <input id="p-fold" type="range" min="0" max="100" value="100" step="0.5">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-len">Chain length N
+                  <button class="tip-btn" data-tip-title="Residue Count (N)" data-tip="Number of amino acid Cα residues modeled along the polypeptide chain. Maximum possible backbone hydrogen bonds equals max(0, N − k), where k = 4 for α-helix." data-tip-meta="Units: residues · Range: 8–40"></button>
+                </label>
+                <span class="param-value" id="v-len">24 res</span>
+              </div>
+              <input id="p-len" type="range" min="8" max="40" value="24" step="1">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-yaw">Camera yaw
+                  <button class="tip-btn" data-tip-title="Azimuth Orbit Angle (Yaw)" data-tip="Horizontal camera rotation around the vertical Y-axis. Drag horizontally on the 3D canvas for direct manipulation." data-tip-meta="Units: degrees · Range: 0°–360°"></button>
+                </label>
+                <span class="param-value" id="v-yaw">24°</span>
+              </div>
+              <input id="p-yaw" type="range" min="0" max="360" value="24" step="1">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-pitch">Camera pitch
+                  <button class="tip-btn" data-tip-title="Elevation Orbit Angle (Pitch)" data-tip="Vertical tilt angle above/below the helical axis. Tilt toward ±85° to look straight down the central core and compare with the Helical Wheel." data-tip-meta="Units: degrees · Range: −85° to +85°"></button>
+                </label>
+                <span class="param-value" id="v-pitch">18°</span>
+              </div>
+              <input id="p-pitch" type="range" min="-85" max="85" value="18" step="1">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-zoom">Zoom
+                  <button class="tip-btn" data-tip-title="Perspective Zoom" data-tip="Adjusts virtual camera scale for inspecting local H-bond geometry or fitting longer chains up to 40 residues." data-tip-meta="Scale factor · Range: 0.6×–1.8×"></button>
+                </label>
+                <span class="param-value" id="v-zoom">1.05×</span>
+              </div>
+              <input id="p-zoom" type="range" min="0.6" max="1.8" value="1.05" step="0.02">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-color">Color scheme
+                  <button class="tip-btn" data-tip-title="Residue Coloring" data-tip="Switch between N-to-C sequence spectrum, amphipathic hydrophobicity (highlighting the hydrophobic stripe on one helical face), or structural backbone cyan." data-tip-meta="Visual encoding only"></button>
+                </label>
+              </div>
+              <select id="p-color" class="select">
+                <option value="spectrum" selected>N → C Sequence Spectrum</option>
+                <option value="hydro">Amphipathic Hydrophobicity</option>
+                <option value="cobalt">Uniform Backbone Cyan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Display Layers</p>
+            <div class="toggle-grid">
+              <label class="toggle"><input id="t-ribbon" type="checkbox" checked>Ribbon tube</label>
+              <label class="toggle"><input id="t-hb" type="checkbox" checked>H-bonds (i+k)</label>
+              <label class="toggle"><input id="t-side" type="checkbox" checked>Side-chain Cβ</label>
+              <label class="toggle"><input id="t-axis" type="checkbox" checked>Helix axis</label>
+              <label class="toggle"><input id="t-rot" type="checkbox" checked>Auto-orbit</label>
+              <label class="toggle"><input id="t-labels" type="checkbox">N/C &amp; residue #</label>
+            </div>
+          </div>
+
+          <div class="kbd-row">
+            <span><kbd>Space</kbd> Pause</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>F</kbd> Fold Anim.</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Equations & Notes -->
+    <section class="theory-section" aria-label="Helix equations and educational notes">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Parametric Equations &amp; Metrics</h2></div>
+        <div class="card-body">
+          <div class="eq-box">
+            <span class="eq-label">Idealized Helix Coordinates (C<sub>α</sub> trace)</span>
+            <div class="math">
+              <i>x<sub>i</sub></i> = <i>d</i> &middot; <i>i</i>,&emsp;
+              <i>y<sub>i</sub></i> = <i>R</i> cos(<i>iΔθ</i>),&emsp;
+              <i>z<sub>i</sub></i> = <i>R</i> sin(<i>iΔθ</i>)
+            </div>
+            <div class="eq-live" id="eq-helix-live">d = 1.50 Å · R = 2.30 Å · Δθ = 100.0° · P = n·d = 5.40 Å</div>
+          </div>
+
+          <div class="eq-box">
+            <span class="eq-label">End-to-End Distance &amp; Radius of Gyration</span>
+            <div class="math">
+              <i>R<sub>ee</sub></i> = |<b>r</b><sub><i>N</i>&minus;1</sub> &minus; <b>r</b><sub>0</sub>|,&emsp;
+              <i>R<sub>g</sub></i> =
+              &radic;<span style="border-top:1px solid #cbd9e8;padding-top:1px;"><span class="frac"><span>1</span><span><i>N</i></span></span>&sum;|<b>r</b><sub><i>i</i></sub> &minus; <b>r</b><sub>cm</sub>|<sup>2</sup></span>
+            </div>
+            <div class="eq-live" id="eq-rg-live">R_ee = 34.8 Å · R_g = 10.6 Å</div>
+          </div>
+
+          <div class="eq-box">
+            <span class="eq-label">Two-State Sigmoid Transition (Fold Animation)</span>
+            <div class="math">
+              <i>f</i>(<i>s</i>) =
+              <span class="frac"><span>1</span><span>1 + <i>e</i><sup>&minus;<i>k</i>(<i>s</i>&minus;0.5)</sup></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Structural Geometry Comparison</h2></div>
+        <div class="card-body">
+          <div class="table-wrap" style="border-radius:10px;">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Helix Type</th>
+                  <th>Res / Turn</th>
+                  <th>Rise d</th>
+                  <th>Pitch P</th>
+                  <th>H-Bond</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>α-Helix</strong> (3.6<sub>13</sub>)</td>
+                  <td><code>3.6</code></td>
+                  <td><code>1.50 Å</code></td>
+                  <td><code>5.40 Å</code></td>
+                  <td><code>i → i+4</code></td>
+                </tr>
+                <tr>
+                  <td><strong>3<sub>10</sub>-Helix</strong></td>
+                  <td><code>3.0</code></td>
+                  <td><code>2.00 Å</code></td>
+                  <td><code>6.00 Å</code></td>
+                  <td><code>i → i+3</code></td>
+                </tr>
+                <tr>
+                  <td><strong>π-Helix</strong> (4.4<sub>16</sub>)</td>
+                  <td><code>4.4</code></td>
+                  <td><code>1.15 Å</code></td>
+                  <td><code>5.06 Å</code></td>
+                  <td><code>i → i+5</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="notes-list" style="margin-top:12px;">
+            <li><strong>Projection:</strong> True perspective projection with dual-axis rotation matrix (<code>R<sub>x</sub>(pitch)·R<sub>y</sub>(yaw)</code>), Catmull-Rom ribbon spline, and painter's depth sorting.</li>
+            <li><strong>Amphipathic Pattern:</strong> Demonstrates a classic hydrophobic repeat every 3–4 residues so nonpolar side chains cluster on one helical face—visible in the live <em>Helical Wheel</em>!</li>
+            <li><strong>Contact Map:</strong> Shows pairwise <code>Cα–Cα</code> Euclidean distances; folding illuminates the tight off-diagonal <code>|i−j| = k</code> band.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Educational Scope Notice:</strong> This module is a purely geometric/kinematic model interpolating between an idealized trans-peptide extended chain and canonical Pauling–Corey helix parameters. It does not execute molecular dynamics, quantum force fields, or protein structure prediction.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Interactive Science Lab · Vanilla HTML, CSS &amp; JavaScript (Zero Dependencies)</span>
+      <div class="footer-links">
+        <a href="physics.html">← 01 Rigid-Body</a>
+        <a href="waves.html">← 02 Wave PDE</a>
+        <a href="index.html">Overview</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/ui.js"></script>
+  <script src="js/protein.js"></script>
+</body>
+</html>

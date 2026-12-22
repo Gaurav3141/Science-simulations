@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>01 · Rigid-Body Dynamics &amp; Collision Lab | Interactive Science Lab</title>
+  <meta name="description" content="2D rigid-body collision simulator in SI units with sequential impulse solver, Coulomb friction, rotational inertia, real-time energy conservation plots, and interactive parameter controls.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c192b' stroke='%2338d9e8' stroke-width='2'/%3E%3Ccircle cx='12' cy='19' r='5' fill='%2338d9e8'/%3E%3Ccircle cx='21' cy='13' r='4' fill='%23a78bfa'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to simulation</a>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38d9e8" stroke-width="2" stroke-linecap="round">
+            <circle cx="9" cy="14" r="4"/>
+            <path d="M13 6c2 2 2 4 4 4s2-2 4-4"/>
+            <path d="M14 19h7"/>
+          </svg>
+        </span>
+        <span>Interactive Science Lab <span class="brand-sub">/ MECH PORTF.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Simulations">
+        <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link active" href="physics.html"><span class="nav-num">01</span> Rigid-Body</a>
+        <a class="nav-link" href="waves.html"><span class="nav-num">02</span> Wave PDE</a>
+        <a class="nav-link" href="protein.html"><span class="nav-num">03</span> Alpha-Helix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Module 01 · Classical Mechanics</div>
+        <h1 class="page-title">Rigid-Body Dynamics &amp; Collision Lab</h1>
+        <p class="page-lead">Calibrated 2D disk dynamics in SI units with sequential impulse resolution, Coulomb friction, rotational inertia, and live energy conservation tracking.</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge ok" id="solver-badge"><span class="status-dot"></span>240 Hz · 6 iter</span>
+        <span class="badge info" id="mode-badge">Running</span>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <!-- LEFT: Simulation Stage + Real-time Graphs -->
+      <div class="stage-col">
+        <section class="card" aria-label="Physics simulation viewport">
+          <div class="canvas-shell">
+            <canvas id="sim-canvas" class="sim-canvas grab" width="900" height="480" aria-label="Interactive 2D rigid-body physics canvas"></canvas>
+            <div class="canvas-overlay-top">
+              <span class="hud-pill" id="hud-time">t = 0.00 s</span>
+              <span class="hud-pill" id="hud-bodies">12 bodies</span>
+            </div>
+            <div class="canvas-overlay-hint">Drag disk to throw · Double-click to spawn · Right-click to remove</div>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-label">Total Energy E</span>
+              <span class="metric-value cyan" id="m-total">0.0 J</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Kinetic K (T+R)</span>
+              <span class="metric-value emerald" id="m-ke">0.0 J</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Potential U</span>
+              <span class="metric-value amber" id="m-pe">0.0 J</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Momentum |P|</span>
+              <span class="metric-value violet" id="m-mom">0.0 N·s</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Drift ΔE/E₀</span>
+              <span class="metric-value" id="m-drift">0.00%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real-time Graphs -->
+        <div class="graphs-grid">
+          <section class="card graph-card">
+            <div class="card-header">
+              <h2 class="card-title">Mechanical Energy vs. Time</h2>
+              <span class="mono" style="font-size:11px;color:var(--text-dim)" id="energy-span">last 10 s</span>
+            </div>
+            <div class="card-body">
+              <canvas id="energy-chart" class="graph-canvas" aria-label="Real-time energy conservation graph"></canvas>
+              <div class="graph-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#38d9e8"></span>Total E</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Trans. K<sub>t</sub></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>Rot. K<sub>r</sub></span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Potential U</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card graph-card">
+            <div class="card-header">
+              <h2 class="card-title">Kinematics</h2>
+              <div class="tabs" role="tablist" aria-label="Kinematics graph mode">
+                <button class="tab-btn active" type="button" data-kin-tab="hist" role="tab" aria-selected="true">Speed Hist.</button>
+                <button class="tab-btn" type="button" data-kin-tab="speed" role="tab" aria-selected="false">v<sub>rms</sub>(t)</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <canvas id="kin-chart" class="graph-canvas" aria-label="Real-time speed histogram and RMS velocity chart"></canvas>
+              <div class="graph-legend" id="kin-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#38d9e8"></span>Speed distribution (m/s)</span>
+                <span class="legend-item" id="mean-speed-lbl">v<sub>mean</sub> = 0.00 m/s</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- RIGHT: Control Deck -->
+      <aside class="card controls-panel" aria-label="Simulation controls">
+        <div class="card-header">
+          <h2 class="card-title">Control Deck</h2>
+          <span class="mono" style="font-size:11px;color:var(--text-dim)">Arena 9.0 × 4.8 m</span>
+        </div>
+        <div class="controls-body">
+          <div class="control-group">
+            <div class="btn-row three">
+              <button class="btn primary" id="btn-pause" type="button">Pause</button>
+              <button class="btn" id="btn-step" type="button" title="Advance one step (when paused)">Step</button>
+              <button class="btn" id="btn-reset" type="button">Reset</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn sm" id="btn-add" type="button">+ Add Disk</button>
+              <button class="btn sm" id="btn-clear" type="button">Remove Last</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Scenarios</p>
+            <div class="chip-grid" id="preset-grid">
+              <button class="chip active" type="button" data-preset="bounce">Free Fall</button>
+              <button class="chip" type="button" data-preset="gas">Elastic Gas</button>
+              <button class="chip" type="button" data-preset="cradle">Impulse Row</button>
+              <button class="chip" type="button" data-preset="spin">Rolling &amp; Spin</button>
+              <button class="chip" type="button" data-preset="mass">Heavy vs Light</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Physical Parameters</p>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-g">Gravity g
+                  <button class="tip-btn" data-tip-title="Gravitational Acceleration (g)" data-tip="Uniform downward acceleration acting on every disk's center of mass. Set to 0 for microgravity / ideal gas studies, 1.62 for Moon, or 9.81 for Earth." data-tip-meta="Units: m/s² · Range: 0–25"></button>
+                </label>
+                <span class="param-value" id="v-g">9.81 m/s²</span>
+              </div>
+              <input id="p-g" type="range" min="0" max="25" value="9.81" step="0.01">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-e">Restitution e
+                  <button class="tip-btn" data-tip-title="Coefficient of Restitution (e)" data-tip="Ratio of relative separation speed to approach speed along the contact normal. e = 1 gives perfectly elastic collisions (conserves kinetic energy); e = 0 is perfectly inelastic." data-tip-meta="Dimensionless · Range: 0.00–1.00"></button>
+                </label>
+                <span class="param-value" id="v-e">0.85</span>
+              </div>
+              <input id="p-e" type="range" min="0" max="1" value="0.85" step="0.01">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-mu">Friction μ
+                  <button class="tip-btn" data-tip-title="Coulomb Friction Coefficient (μ)" data-tip="Limits tangential impulse during contact via |Jt| ≤ μ·Jn. Higher friction converts translational sliding into rotational spin (rolling without slipping)." data-tip-meta="Dimensionless · Range: 0.00–1.00"></button>
+                </label>
+                <span class="param-value" id="v-mu">0.30</span>
+              </div>
+              <input id="p-mu" type="range" min="0" max="1" value="0.30" step="0.01">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-drag">Air Damping c<sub>d</sub>
+                  <button class="tip-btn" data-tip-title="Linear Viscous Damping (cd)" data-tip="Models weak ambient fluid drag via exponential velocity decay (v ← v·e^(-cd·Δt)). Set to 0 to evaluate strict mechanical energy conservation." data-tip-meta="Units: s⁻¹ · Range: 0.00–0.80"></button>
+                </label>
+                <span class="param-value" id="v-drag">0.00 s⁻¹</span>
+              </div>
+              <input id="p-drag" type="range" min="0" max="0.8" value="0" step="0.01">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-rho">Areal Density ρ
+                  <button class="tip-btn" data-tip-title="Areal Density (ρ)" data-tip="Uniform 2D disk density setting mass m = ρ·πr² and rotational inertia I = ½mr². Changing ρ rescales total energy and momentum linearly without altering free-fall kinematics." data-tip-meta="Units: kg/m² · Range: 10–200"></button>
+                </label>
+                <span class="param-value" id="v-rho">50 kg/m²</span>
+              </div>
+              <input id="p-rho" type="range" min="10" max="200" value="50" step="5">
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Overlays</p>
+            <div class="toggle-grid">
+              <label class="toggle"><input id="t-vel" type="checkbox" checked>Velocity vectors</label>
+              <label class="toggle"><input id="t-trails" type="checkbox" checked>Motion trails</label>
+              <label class="toggle"><input id="t-com" type="checkbox">Center of mass</label>
+              <label class="toggle"><input id="t-grid" type="checkbox" checked>Meter grid</label>
+            </div>
+          </div>
+
+          <div class="kbd-row">
+            <span><kbd>Space</kbd> Pause</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>N</kbd> Spawn</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Governing Equations & Numerical Method -->
+    <section class="theory-section" aria-label="Mathematical formulation and numerical method">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Governing Equations</h2></div>
+        <div class="card-body">
+          <div class="eq-box">
+            <span class="eq-label">Solid Disk Mass &amp; Moment of Inertia</span>
+            <div class="math">
+              <i>m</i> = <i>ρπr</i><sup>2</sup>,&emsp;
+              <i>I</i> = <span class="frac"><span>1</span><span>2</span></span><i>mr</i><sup>2</sup>
+            </div>
+          </div>
+
+          <div class="eq-box">
+            <span class="eq-label">Normal &amp; Tangential Impulse (Coulomb Limit)</span>
+            <div class="math">
+              <i>J<sub>n</sub></i> =
+              <span class="frac">
+                <span>&minus;(1 + <i>e</i>)(<b>v</b><sub>AB</sub> &middot; <b>n&#770;</b>)</span>
+                <span><i>m<sub>A</sub></i><sup>&minus;1</sup> + <i>m<sub>B</sub></i><sup>&minus;1</sup></span>
+              </span>,&emsp;
+              |<i>J<sub>t</sub></i>| &le; <i>μJ<sub>n</sub></i>
+            </div>
+            <div class="eq-live" id="eq-impulse-live">Last peak collision impulse: 0.00 N·s</div>
+          </div>
+
+          <div class="eq-box">
+            <span class="eq-label">Total Mechanical Energy</span>
+            <div class="math">
+              <i>E</i> = &sum; (
+              <span class="frac"><span>1</span><span>2</span></span><i>mv</i><sup>2</sup> +
+              <span class="frac"><span>1</span><span>2</span></span><i>Iω</i><sup>2</sup> +
+              <i>mgh</i> )
+            </div>
+            <div class="eq-live" id="eq-energy-live">E = 0.00 J · ΔE/E₀ = 0.00%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Numerical Solver &amp; Verification</h2></div>
+        <div class="card-body">
+          <ul class="notes-list">
+            <li><strong>Fixed-Step Integration:</strong> Velocity Verlet (exact for uniform gravity when <code>c<sub>d</sub> = 0</code>) at <code>Δt = 1/240 s</code> (4 substeps per 60 Hz frame) with a frame-delta cap of <code>0.05 s</code> to prevent lag-spike blow-ups.</li>
+            <li><strong>Contact Resolution:</strong> Multi-iteration sequential impulse solver (<code>6</code> velocity iterations per substep) with contact-point relative velocity including angular spin <code><b>ω</b> × <b>r</b></code>.</li>
+            <li><strong>Jitter &amp; Stack Stability:</strong> Positional slop (<code>2 mm</code>) plus <code>45%</code> Baumgarte-style correction prevents interpenetration explosion in resting stacks. A restitution threshold suppresses micro-bounce noise when <code>e &lt; 1</code>.</li>
+            <li><strong>Conservative Check:</strong> Select the <em>Elastic Gas</em> preset (<code>g = 0, e = 1, μ = 0, c<sub>d</sub> = 0</code>) to verify mechanical energy drift stays near <code>0.00%</code>.</li>
+            <li><strong>Scope:</strong> Circular 2D rigid bodies only (no arbitrary polygons, continuous collision sweeping for ultra-fast projectiles, or thermal deformation).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Educational Scope Notice:</strong> This solver demonstrates classical Newtonian impulse mechanics, rolling friction, and energy accounting in 2D. It is designed for conceptual learning and numerical verification, not certified finite-element or multibody impact analysis.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Interactive Science Lab · Vanilla HTML, CSS &amp; JavaScript (Zero Dependencies)</span>
+      <div class="footer-links">
+        <a href="index.html">Overview</a>
+        <a href="waves.html">02 Wave PDE →</a>
+        <a href="protein.html">03 Alpha-Helix →</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/ui.js"></script>
+  <script src="js/physics.js"></script>
+</body>
+</html>

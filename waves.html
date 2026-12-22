@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>02 · 2D Scalar Wave Equation Lab (FDM) | Interactive Science Lab</title>
+  <meta name="description" content="Finite-difference 2D wave equation simulator with centered damping, CFL stability monitor, 5-point and 9-point isotropic Laplacians, Mur absorbing boundaries, double-slit diffraction, and real-time cross-section & energy plots.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c192b' stroke='%2338d9e8' stroke-width='2'/%3E%3Cpath d='M5 17c3-7 6-7 9 0s6 7 9 0 3-4 4-4' fill='none' stroke='%2338d9e8' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to simulation</a>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38d9e8" stroke-width="2" stroke-linecap="round">
+            <circle cx="9" cy="14" r="4"/>
+            <path d="M13 6c2 2 2 4 4 4s2-2 4-4"/>
+            <path d="M14 19h7"/>
+          </svg>
+        </span>
+        <span>Interactive Science Lab <span class="brand-sub">/ MECH PORTF.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Simulations">
+        <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link" href="physics.html"><span class="nav-num">01</span> Rigid-Body</a>
+        <a class="nav-link active" href="waves.html"><span class="nav-num">02</span> Wave PDE</a>
+        <a class="nav-link" href="protein.html"><span class="nav-num">03</span> Alpha-Helix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div class="page-header">
+      <div>
+        <div class="eyebrow">Module 02 · Computational Continuum Mechanics</div>
+        <h1 class="page-title">2D Scalar Wave Equation Lab (FDM)</h1>
+        <p class="page-lead">Second-order central finite-difference solver with centered damping, Courant–Friedrichs–Lewy (CFL) stability monitoring, absorbing boundaries, and real-time slice diagnostics.</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge ok" id="cfl-badge"><span class="status-dot"></span>C = 0.45 / 0.71 (Stable)</span>
+        <span class="badge info" id="mode-badge">Running</span>
+      </div>
+    </div>
+
+    <div class="workbench">
+      <!-- LEFT: Simulation Stage + Real-time Graphs -->
+      <div class="stage-col">
+        <section class="card" aria-label="Wave PDE simulation viewport">
+          <div class="canvas-shell">
+            <canvas id="sim-canvas" class="sim-canvas" width="900" height="480" aria-label="Interactive 2D scalar wave field canvas"></canvas>
+            <div class="canvas-overlay-top">
+              <span class="hud-pill" id="hud-time">t = 0.00 s</span>
+              <span class="hud-pill" id="hud-grid">150 × 80 · h = 10 mm</span>
+            </div>
+            <div class="canvas-overlay-hint" id="canvas-hint">Tap or drag to emit Gaussian ripples · Dashed line = cross-section probe</div>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-label">Courant No. C</span>
+              <span class="metric-value emerald" id="m-cfl">0.450</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Peak |u|<sub>max</sub></span>
+              <span class="metric-value cyan" id="m-peak">0.000</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Field Energy E</span>
+              <span class="metric-value amber" id="m-energy">0.000</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Wavelength λ</span>
+              <span class="metric-value violet" id="m-lambda">0.090 m</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Cells / λ</span>
+              <span class="metric-value" id="m-ppw">9.0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Real-time Graphs -->
+        <div class="graphs-grid">
+          <section class="card graph-card">
+            <div class="card-header">
+              <h2 class="card-title">1D Cross-Section u(x, y<sub>0</sub>, t)</h2>
+              <span class="mono" style="font-size:11px;color:var(--text-dim)" id="slice-label">y₀ = 0.40 m</span>
+            </div>
+            <div class="card-body">
+              <canvas id="slice-chart" class="graph-canvas" aria-label="Real-time 1D wave cross-section graph"></canvas>
+              <div class="graph-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#38d9e8"></span>Displacement u(x)</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Probe point x<sub>p</sub></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="card graph-card">
+            <div class="card-header">
+              <h2 class="card-title">Time Diagnostics</h2>
+              <div class="tabs" role="tablist" aria-label="Time diagnostic graph mode">
+                <button class="tab-btn active" type="button" data-diag-tab="energy" role="tab" aria-selected="true">Energy E(t)</button>
+                <button class="tab-btn" type="button" data-diag-tab="probe" role="tab" aria-selected="false">Probe u(t)</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <canvas id="diag-chart" class="graph-canvas" aria-label="Real-time wave energy and probe time series"></canvas>
+              <div class="graph-legend" id="diag-legend">
+                <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>Total E</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#38d9e8"></span>Kinetic K</span>
+                <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>Potential U</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- RIGHT: Control Deck -->
+      <aside class="card controls-panel" aria-label="Wave controls">
+        <div class="card-header">
+          <h2 class="card-title">Control Deck</h2>
+          <span class="mono" style="font-size:11px;color:var(--text-dim)">1.50 × 0.80 m</span>
+        </div>
+        <div class="controls-body">
+          <div class="control-group">
+            <div class="btn-row three">
+              <button class="btn primary" id="btn-pause" type="button">Pause</button>
+              <button class="btn" id="btn-step" type="button">Step</button>
+              <button class="btn" id="btn-reset" type="button">Reset</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn sm" id="btn-pulse" type="button">Center Pulse</button>
+              <button class="btn sm" id="btn-clear-walls" type="button">Clear Walls</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Scenarios</p>
+            <div class="chip-grid" id="preset-grid">
+              <button class="chip active" type="button" data-preset="pulse">Central Pulse</button>
+              <button class="chip" type="button" data-preset="two-source">2-Source Interf.</button>
+              <button class="chip" type="button" data-preset="slit">Double Slit</button>
+              <button class="chip" type="button" data-preset="standing">Mode (3,2)</button>
+              <button class="chip" type="button" data-preset="waveguide">Waveguide</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Pointer Tool</p>
+            <div class="tabs" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);" role="tablist">
+              <button class="tab-btn active" type="button" data-tool="ripple">Ripple</button>
+              <button class="tab-btn" type="button" data-tool="wall">Draw Wall</button>
+              <button class="tab-btn" type="button" data-tool="erase">Erase Wall</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">PDE Parameters</p>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-speed">Wave speed c
+                  <button class="tip-btn" data-tip-title="Phase Wave Speed (c)" data-tip="Controls how rapidly disturbances propagate across the 1.5 m × 0.8 m domain. Directly scales Courant number C = c·Δt/h and wavelength λ = c/f." data-tip-meta="Units: m/s · Domain h = 0.01 m"></button>
+                </label>
+                <span class="param-value" id="v-speed">0.54 m/s</span>
+              </div>
+              <input id="p-speed" type="range" min="0.15" max="1.20" value="0.54" step="0.01">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-damp">Damping γ
+                  <button class="tip-btn" data-tip-title="Linear Viscous Damping (γ)" data-tip="Applies energy dissipation via 2γ(∂u/∂t) using a centered time discretization (1+γΔt)⁻¹ so damping stays strictly stable. Set to 0 for conservative standing modes." data-tip-meta="Units: s⁻¹ · Range: 0.0–6.0"></button>
+                </label>
+                <span class="param-value" id="v-damp">0.45 s⁻¹</span>
+              </div>
+              <input id="p-damp" type="range" min="0" max="6" value="0.45" step="0.05">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-freq">Source freq. f
+                  <button class="tip-btn" data-tip-title="Harmonic Source Frequency (f)" data-tip="Drive frequency for continuous oscillating emitters (used in Two-Source Interference, Double Slit, and Waveguide). Keep ≥ 8 cells per wavelength to limit numerical dispersion." data-tip-meta="Units: Hz · Range: 1.5–12.0"></button>
+                </label>
+                <span class="param-value" id="v-freq">6.0 Hz</span>
+              </div>
+              <input id="p-freq" type="range" min="1.5" max="12" value="6.0" step="0.1">
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-bc">Boundaries
+                  <button class="tip-btn" data-tip-title="Boundary Condition Type" data-tip="Fixed (Dirichlet, u=0) mimics a clamped drumhead with phase-inverted reflections. Free (Neumann, ∂u/∂n=0) reflects in phase. Absorbing (Mur 1st-order ABC) minimizes edge reflections." data-tip-meta="Applied on outer domain edges"></button>
+                </label>
+              </div>
+              <select id="p-bc" class="select">
+                <option value="dirichlet">Fixed — Dirichlet (u = 0)</option>
+                <option value="neumann">Free — Neumann (∂u/∂n = 0)</option>
+                <option value="absorbing" selected>Absorbing — Mur 1st-Order ABC</option>
+              </select>
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-stencil">Laplacian stencil
+                  <button class="tip-btn" data-tip-title="Spatial Discretization Stencil" data-tip="Compares the standard 5-point stencil (CFL limit 1/√2 ≈ 0.707) against a 9-point isotropic Mehrstellen stencil (CFL limit √3/2 ≈ 0.866), which reduces diagonal wave-speed anisotropy." data-tip-meta="Both 2nd-order accurate in h"></button>
+                </label>
+              </div>
+              <select id="p-stencil" class="select">
+                <option value="5pt">Standard 5-Point (C ≤ 0.707)</option>
+                <option value="9pt" selected>Isotropic 9-Point (C ≤ 0.866)</option>
+              </select>
+            </div>
+
+            <div class="param">
+              <div class="param-head">
+                <label class="param-label" for="p-cmap">Colormap
+                  <button class="tip-btn" data-tip-title="Field Visualization Palette" data-tip="Diverging maps distinguish positive crests from negative troughs cleanly. Shaded Relief computes surface normals ∇u for a 3D ripple look." data-tip-meta="Zero amplitude = neutral dark"></button>
+                </label>
+              </div>
+              <select id="p-cmap" class="select">
+                <option value="diverging" selected>Diverging (Blue / Cyan / Amber)</option>
+                <option value="relief">Shaded Surface Relief</option>
+                <option value="contour">Iso-Contours + Glow</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <p class="group-label">Options</p>
+            <div class="toggle-grid">
+              <label class="toggle"><input id="t-slice" type="checkbox" checked>Probe line</label>
+              <label class="toggle"><input id="t-auto-cfl" type="checkbox" checked>Auto-substep</label>
+            </div>
+            <div class="callout warn" id="cfl-warning" hidden>
+              <strong>High Courant Number:</strong> Approaching or exceeding the explicit CFL limit. Keep <em>Auto-substep</em> enabled for stable integration.
+            </div>
+          </div>
+
+          <div class="kbd-row">
+            <span><kbd>Space</kbd> Pause</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>P</kbd> Pulse</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Equations & Numerical Method -->
+    <section class="theory-section" aria-label="Wave PDE equations and numerical notes">
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Governing PDE &amp; Discretization</h2></div>
+        <div class="card-body">
+          <div class="eq-box">
+            <span class="eq-label">Damped 2D Scalar Wave Equation</span>
+            <div class="math">
+              <span class="frac"><span>&part;<sup>2</sup><i>u</i></span><span>&part;<i>t</i><sup>2</sup></span></span>
+              + 2<i>γ</i>
+              <span class="frac"><span>&part;<i>u</i></span><span>&part;<i>t</i></span></span>
+              = <i>c</i><sup>2</sup> &nabla;<sup>2</sup><i>u</i>
+            </div>
+          </div>
+
+          <div class="eq-box">
+            <span class="eq-label">Centered Finite-Difference Update</span>
+            <div class="math">
+              <i>u</i><sup><i>n</i>+1</sup> =
+              <span class="frac">
+                <span>2<i>u<sup>n</sup></i> &minus; (1 &minus; <i>γΔt</i>)<i>u</i><sup><i>n</i>&minus;1</sup> + <i>C</i><sup>2</sup><i>L<sub>h</sub></i>(<i>u<sup>n</sup></i>)</span>
+                <span>1 + <i>γΔt</i></span>
+              </span>
+            </div>
+            <div class="eq-live" id="eq-cfl-live">C = c·Δt/h = 0.450 ≤ 0.866</div>
+          </div>
+
+          <div class="eq-box">
+            <span class="eq-label">CFL Stability &amp; Wavelength</span>
+            <div class="math">
+              <i>C</i> = <span class="frac"><span><i>cΔt</i></span><span><i>h</i></span></span> &le; <i>C</i><sub>max</sub>,&emsp;
+              <i>λ</i> = <span class="frac"><span><i>c</i></span><span><i>f</i></span></span>
+            </div>
+            <div class="eq-live" id="eq-disp-live">λ = 0.090 m · 9.0 cells/λ (resolved)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2 class="card-title">Numerical Accuracy &amp; Boundary Notes</h2></div>
+        <div class="card-body">
+          <ul class="notes-list">
+            <li><strong>Centered Damping Stability:</strong> Replacing the naive <code>(2-d)u-(1-d)v</code> scheme with centered damping <code>(1+γΔt)⁻¹</code> guarantees unconditional energy decay for all <code>γ ≥ 0</code> inside the CFL bound.</li>
+            <li><strong>9-Point Isotropic Stencil:</strong> Weighting cardinal neighbors by <code>4/6</code> and diagonals by <code>1/6</code> suppresses diamond-shaped numerical anisotropy and raises <code>C<sub>max</sub></code> from <code>0.707</code> to <code>0.866</code>.</li>
+            <li><strong>Mur Absorbing Boundaries:</strong> Implements the 1st-order one-way wave equation at domain edges, sharply reducing artificial box reflections compared with hard Dirichlet walls.</li>
+            <li><strong>Conservation Verification:</strong> Select <em>Mode (3,2)</em> (exact eigenmode of a clamped rectangular membrane with <code>γ = 0</code>) to verify steady harmonic oscillation and conserved discrete energy.</li>
+            <li><strong>Grid Dispersion:</strong> Below ~<code>6–8</code> cells per wavelength, phase velocity slows slightly and high-frequency ringing may appear behind sharp pulses.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      <strong>Educational Scope Notice:</strong> This is a linear scalar wave equation solver on a uniform Cartesian grid (acoustics / taut membrane approximation). It does not model nonlinear shallow-water breaking, viscous Navier–Stokes fluid flow, or perfectly matched layers (PML).
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Interactive Science Lab · Vanilla HTML, CSS &amp; JavaScript (Zero Dependencies)</span>
+      <div class="footer-links">
+        <a href="physics.html">← 01 Rigid-Body</a>
+        <a href="index.html">Overview</a>
+        <a href="protein.html">03 Alpha-Helix →</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/ui.js"></script>
+  <script src="js/waves.js"></script>
+</body>
+</html>

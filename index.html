@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Interactive Science Lab — Computational Mechanics Portfolio</title>
+  <meta name="description" content="Zero-dependency browser-based engineering simulations built with vanilla HTML, CSS, and JavaScript: 2D Rigid-Body Dynamics, 2D Finite-Difference Wave Equation, and 3D Alpha-Helix Geometry.">
+  <meta property="og:title" content="Interactive Science Lab — Computational Mechanics Portfolio">
+  <meta property="og:description" content="Three interactive scientific simulations with SI-unit solvers, stability monitors, real-time graphs, and mathematical formulations. Pure vanilla HTML/CSS/JS.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c192b' stroke='%2338d9e8' stroke-width='2'/%3E%3Ccircle cx='11' cy='20' r='3.5' fill='%2338d9e8'/%3E%3Cpath d='M16 8c6 3-3 6 6 9' fill='none' stroke='%23a78bfa' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#simulations">Skip to simulations</a>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38d9e8" stroke-width="2" stroke-linecap="round">
+            <circle cx="9" cy="14" r="4"/>
+            <path d="M13 6c2 2 2 4 4 4s2-2 4-4"/>
+            <path d="M14 19h7"/>
+          </svg>
+        </span>
+        <span>Interactive Science Lab <span class="brand-sub">/ MECH PORTF.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Simulations">
+        <a class="nav-link active" href="index.html">Overview</a>
+        <a class="nav-link" href="physics.html"><span class="nav-num">01</span> Rigid-Body</a>
+        <a class="nav-link" href="waves.html"><span class="nav-num">02</span> Wave PDE</a>
+        <a class="nav-link" href="protein.html"><span class="nav-num">03</span> Alpha-Helix</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero" aria-label="Introduction">
+      <div>
+        <div class="eyebrow">Mechanical Engineering · Technical Portfolio</div>
+        <h1 class="hero-title">Real-Time Scientific Simulations in the Browser</h1>
+        <p class="hero-lead">
+          Three interactive computational labs spanning classical rigid-body dynamics, finite-difference continuum wave propagation, and 3D polypeptide geometry—engineered from first principles in vanilla HTML, CSS, and JavaScript with zero external dependencies.
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="physics.html">Launch Module 01 →</a>
+          <a class="btn" href="#simulations">Explore All Labs</a>
+          <a class="btn ghost" href="#specs">Technical Specs</a>
+        </div>
+      </div>
+
+      <div class="hero-stats" aria-label="Key highlights">
+        <div class="stat-tile">
+          <div class="stat-value">3</div>
+          <div class="stat-label">Interactive numerical &amp; geometric labs</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value emerald">0</div>
+          <div class="stat-label">External libraries, CDNs, or build steps</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value amber">240 Hz</div>
+          <div class="stat-label">Fixed-step Velocity Verlet solver</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value violet">SI / Å</div>
+          <div class="stat-label">Calibrated physical units &amp; live charts</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Simulation Cards with Live Previews -->
+    <div class="section-head" id="simulations">
+      <h2>Simulation Modules</h2>
+      <p>Click any module to launch the full interactive workbench with real-time plots, equations, and tooltips.</p>
+    </div>
+
+    <section class="sim-grid" aria-label="Simulation cards">
+      <!-- 01 Rigid Body -->
+      <article class="sim-card">
+        <div class="preview-wrap">
+          <canvas id="prev-physics" class="preview-canvas" width="480" height="300" aria-hidden="true"></canvas>
+          <span class="preview-num">MODULE 01</span>
+        </div>
+        <div class="sim-card-body">
+          <h3>Rigid-Body Dynamics &amp; Collisions</h3>
+          <p>Calibrated 2D disk solver with sequential impulse resolution, Coulomb friction, rotational inertia, contact-ring feedback, and live energy conservation tracking across five presets.</p>
+          <div class="tag-list">
+            <span class="tag">SI Units</span>
+            <span class="tag">Sequential Impulse</span>
+            <span class="tag">Coulomb μ</span>
+            <span class="tag">E(t) &amp; Histogram</span>
+          </div>
+          <a class="card-cta" href="physics.html">
+            <span>Open Rigid-Body Lab</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 02 Wave PDE -->
+      <article class="sim-card">
+        <div class="preview-wrap">
+          <canvas id="prev-waves" class="preview-canvas" width="480" height="300" aria-hidden="true"></canvas>
+          <span class="preview-num">MODULE 02</span>
+        </div>
+        <div class="sim-card-body">
+          <h3>2D Scalar Wave Equation (FDM)</h3>
+          <p>Explicit central-difference PDE solver with centered damping, CFL stability monitoring, 5-point vs. 9-point isotropic Laplacians, Mur absorbing boundaries, and double-slit obstacles.</p>
+          <div class="tag-list">
+            <span class="tag">CFL Monitor</span>
+            <span class="tag">9-pt Stencil</span>
+            <span class="tag">Mur ABC</span>
+            <span class="tag">1D Slice &amp; E(t)</span>
+          </div>
+          <a class="card-cta" href="waves.html">
+            <span>Open Wave PDE Lab</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 03 Alpha Helix -->
+      <article class="sim-card">
+        <div class="preview-wrap">
+          <canvas id="prev-protein" class="preview-canvas" width="480" height="300" aria-hidden="true"></canvas>
+          <span class="preview-num">MODULE 03</span>
+        </div>
+        <div class="sim-card-body">
+          <h3>Alpha-Helix Geometry &amp; Folding</h3>
+          <p>3D perspective orbit viewer comparing α-helix (3.6₁₃), 3₁₀-helix, and π-helix secondary structures with Catmull-Rom ribbons, hydrogen bonds, helical wheel, and Cα contact map.</p>
+          <div class="tag-list">
+            <span class="tag">3D Orbit</span>
+            <span class="tag">H-Bonds (i+k)</span>
+            <span class="tag">R<sub>ee</sub> &amp; R<sub>g</sub>(f)</span>
+            <span class="tag">Helical Wheel</span>
+          </div>
+          <a class="card-cta" href="protein.html">
+            <span>Open Alpha-Helix Lab</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <!-- Engineering Architecture & Comparison -->
+    <div class="section-head" id="specs">
+      <h2>Numerical Architecture &amp; Engineering Details</h2>
+      <p>Designed for clarity, numerical stability, and rigorous technical inspection.</p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Mathematical Model</th>
+            <th>Discretization &amp; Stability</th>
+            <th>Real-Time Diagnostics</th>
+            <th>Interactive Controls</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>01 · Rigid-Body</strong><br><a href="physics.html">physics.html</a></td>
+            <td>Newtonian 2D disk dynamics with gravity, Coulomb friction, and angular torque (<code>I = ½mr²</code>).</td>
+            <td>Velocity Verlet at <code>240 Hz</code>, 6 sequential impulse iterations, <code>2 mm</code> slop + exact elastic wall bounce compensation.</td>
+            <td><code>K<sub>t</sub>, K<sub>r</sub>, U, E(t)</code>, % energy drift <code>ΔE/E₀</code>, momentum <code>|P|</code>, speed histogram &amp; <code>v<sub>rms</sub>(t)</code>.</td>
+            <td>Drag to throw, double-click spawn, right-click remove, 5 presets, overlays &amp; tooltips.</td>
+          </tr>
+          <tr>
+            <td><strong>02 · Wave PDE</strong><br><a href="waves.html">waves.html</a></td>
+            <td>Linear damped 2D scalar wave PDE <code>u<sub>tt</sub> + 2γu<sub>t</sub> = c²∇²u</code> with Dirichlet, Neumann, &amp; Mur ABCs.</td>
+            <td>Centered damping <code>(1+γΔt)⁻¹</code>, 5-pt (<code>C≤0.707</code>) &amp; isotropic 9-pt (<code>C≤0.866</code>) stencils, optional auto-substepping.</td>
+            <td>1D probe cross-section <code>u(x,y₀,t)</code>, discrete energy <code>K, U, E(t)</code>, probe trace, live CFL &amp; <code>cells/λ</code>.</td>
+            <td>Tap/drag Gaussian pulses, draw/erase walls, 5 presets (incl. double-slit &amp; mode (3,2)).</td>
+          </tr>
+          <tr>
+            <td><strong>03 · Alpha-Helix</strong><br><a href="protein.html">protein.html</a></td>
+            <td>Idealized Pauling–Corey helix parametric interpolation for <code>α</code>, <code>3₁₀</code>, and <code>π</code> conformations.</td>
+            <td>Perspective projection (<code>R<sub>x</sub>·R<sub>y</sub></code>), Catmull-Rom ribbon spline, depth-sorted painter's renderer, sigmoid transition.</td>
+            <td><code>R<sub>ee</sub>(f)</code> &amp; <code>R<sub>g</sub>(f)</code> compaction curves, helical wheel projection, <code>Cα</code> contact distance map.</td>
+            <td>Drag 3D orbit (yaw/pitch), scroll zoom, fold animation, layer toggles, color schemes.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Design Highlights -->
+    <div class="arch-grid">
+      <div class="arch-card">
+        <h3>Zero-Dependency Portability</h3>
+        <p>Built exclusively with standard HTML5 Canvas, modern CSS Grid, and ES6 JavaScript. Works offline via <code>file://</code> or hosted directly on GitHub Pages with no bundler or CDN reliance.</p>
+      </div>
+      <div class="arch-card">
+        <h3>Accessible Parameter Tooltips</h3>
+        <p>Every physical parameter includes an inline <code>?</code> trigger explaining its physical meaning, governing equation, units, and valid range across hover, keyboard focus, and mobile touch.</p>
+      </div>
+      <div class="arch-card">
+        <h3>HiDPI &amp; Mobile Responsive</h3>
+        <p>Canvases automatically scale to <code>devicePixelRatio</code> for sharp engineering plots and vectors. Touch-friendly slider targets, <code>touch-action: none</code> gestures, and single-column mobile reflow.</p>
+      </div>
+      <div class="arch-card">
+        <h3>Intellectual Honesty</h3>
+        <p>Each module clearly documents its physical assumptions, stability criteria, numerical verification presets, and modeling limitations—critical standards for engineering software portfolios.</p>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Portfolio Note:</strong> All simulations are educational approximations written from first principles to illustrate numerical methods, stability analysis, conservation checks, and scientific UI/UX. They are not validated commercial FEA, CFD, or molecular dynamics solvers.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>Interactive Science Lab · Ready for GitHub Pages · Vanilla HTML/CSS/JS</span>
+      <div class="footer-links">
+        <a href="physics.html">01 Rigid-Body</a>
+        <a href="waves.html">02 Wave PDE</a>
+        <a href="protein.html">03 Alpha-Helix</a>
+        <a href="README.md">README</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/landing.js"></script>
+</body>
+</html>
